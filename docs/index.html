@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>山东高考作文助手</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%238c2f2a'/%3E%3Ctext x='32' y='46' font-size='38' text-anchor='middle' fill='%23fff7ee' font-family='serif'%3E%E6%96%87%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="seal">文</span>
+    <div class="brand-text">
+      <h1>山东高考作文助手</h1>
+      <p>范文 · 素材 · 思辨 —— 输入题目，写出高分考场议论文</p>
+    </div>
+  </div>
+  <button class="status-pill" id="apiPill" title="点击前往设置">检测中…</button>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button class="tab active" data-tab="write">✍️ 生成作文</button>
+  <button class="tab" data-tab="search">🔍 素材检索</button>
+  <button class="tab" data-tab="kb">📚 知识库</button>
+  <button class="tab" data-tab="settings">⚙️ 设置</button>
+</nav>
+
+<main class="wrap">
+
+  <!-- ============ 生成作文 ============ -->
+  <section class="panel active" id="panel-write">
+    <div class="grid-write">
+      <div class="card form-card">
+        <div class="card-title"><span class="dot"></span>作文题目</div>
+        <textarea id="topic" rows="8" placeholder="粘贴或输入作文题目（含材料与要求）……"></textarea>
+        <div class="sample-row">
+          <span>示例题目：</span>
+          <button class="chip-btn sample" data-sample="ai">2024新课标I卷·AI与问题</button>
+          <button class="chip-btn sample" data-sample="bianjie">边界与关系</button>
+          <button class="chip-btn sample" data-sample="shidai">时代与青年</button>
+        </div>
+
+        <div class="form-grid">
+          <label>字数
+            <select id="wordCount">
+              <option value="800">800 字</option>
+              <option value="900">900 字</option>
+              <option value="1000" selected>1000 字</option>
+              <option value="1100">1100 字</option>
+              <option value="1200">1200 字</option>
+            </select>
+          </label>
+          <label>分论点数量
+            <select id="numPoints">
+              <option value="4">4 个</option>
+              <option value="5" selected>5 个</option>
+              <option value="6">6 个</option>
+              <option value="7">7 个</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="field">补充要求（可选）
+          <textarea id="extra" rows="2" placeholder="例如：侧重思辨、紧扣材料二、体现青年担当……"></textarea>
+        </label>
+
+        <label class="field">时事热点素材（可选）
+          <textarea id="hot" rows="3" placeholder="粘贴近期热点 / 新闻 / 时评要点，模型会优先取材，增强时代感。（模型知识有截止时间，最新热点请粘贴到这里）"></textarea>
+        </label>
+
+        <button class="btn primary block" id="generateBtn">开始生成作文</button>
+        <p class="form-hint">生成约需 30–90 秒，作文会实时显示在「生成结果」中；不满意可再次点击生成换一篇。</p>
+      </div>
+
+      <div class="card result-card">
+        <div class="result-head">
+          <div class="card-title"><span class="dot"></span>生成结果</div>
+          <div class="result-actions" id="resultActions" hidden>
+            <button class="btn ghost small" id="copyBtn">复制</button>
+            <button class="btn ghost small" id="downloadBtn">下载 TXT</button>
+          </div>
+        </div>
+
+        <div class="empty" id="resultEmpty">
+          <div class="empty-mark">墨</div>
+          <p class="empty-title">输入题目，开始写作</p>
+          <p class="empty-sub">系统会先从 5 份资料（范文、素材库、方法书）中检索相关参考，再按山东高考阅卷偏好生成一篇完整议论文。</p>
+        </div>
+
+        <div class="gen-status" id="genStatus" hidden></div>
+        <article class="essay" id="resultBody" hidden></article>
+
+        <details class="sources" id="sourcesBox" hidden>
+          <summary>本次参考的资料 <span id="sourcesCount"></span></summary>
+          <div class="sources-list" id="sourcesList"></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 素材检索 ============ -->
+  <section class="panel" id="panel-search">
+    <div class="card">
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="输入关键词，如：边界、算法、青年、逆境、工具理性……">
+        <button class="btn primary" id="searchBtn">检索</button>
+      </div>
+      <div class="filter-row" id="searchFilters">
+        <button class="chip active" data-kind="">全部</button>
+        <button class="chip" data-kind="essay">范文</button>
+        <button class="chip" data-kind="material">素材</button>
+        <button class="chip" data-kind="method">方法</button>
+      </div>
+      <div id="searchResults" class="search-results">
+        <div class="empty small"><p class="empty-sub">在 5 份资料（范文、素材库、方法书）里实时检索，点击结果可展开全文。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 知识库 ============ -->
+  <section class="panel" id="panel-kb">
+    <div class="stat-cards" id="kbStats"></div>
+    <div class="card">
+      <div class="card-title"><span class="dot"></span>已收录资料</div>
+      <div id="kbSources"></div>
+      <p class="form-hint">资料库（corpus.jsonl，约 1.5MB）随页面一起加载到浏览器本地，检索和写作都在本机浏览器里完成，不经过服务器。</p>
+    </div>
+  </section>
+
+  <!-- ============ 设置 ============ -->
+  <section class="panel" id="panel-settings">
+    <div class="card settings-card">
+      <div class="card-title"><span class="dot"></span>DeepSeek API 设置</div>
+      <label class="field">API Key
+        <input type="password" id="apiKeyInput" placeholder="sk-••••••••••••••••" autocomplete="off">
+      </label>
+      <p class="form-hint">在 <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noreferrer">platform.deepseek.com</a> 申请 API Key。Key 只保存在你当前浏览器里（localStorage），生成时由浏览器直接发给 DeepSeek，不经过任何中间服务器；换手机或清缓存后需重新填写。</p>
+      <div class="form-grid">
+        <label class="field">接口地址（Base URL）
+          <input type="text" id="baseUrlInput" placeholder="https://api.deepseek.com">
+        </label>
+        <label class="field">模型
+          <select id="modelInput">
+            <option value="deepseek-chat">deepseek-chat（推荐）</option>
+            <option value="deepseek-reasoner">deepseek-reasoner（更慢更贵）</option>
+          </select>
+        </label>
+      </div>
+      <label class="field">创作温度（0–2，越高越多样）
+        <input type="number" id="temperatureInput" min="0" max="2" step="0.1" value="1.1">
+      </label>
+      <div class="btn-row">
+        <button class="btn primary" id="saveConfigBtn">保存设置</button>
+        <button class="btn ghost" id="testConfigBtn">测试连接</button>
+      </div>
+      <div class="test-result" id="testResult"></div>
+    </div>
+  </section>
+
+</main>
+
+<div id="toast" class="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
