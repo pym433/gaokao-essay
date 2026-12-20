@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: gaokao-essay-helper
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: python app.py
